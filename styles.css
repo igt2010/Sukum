@@ -146,13 +146,16 @@ button {
 
 .brand {
   flex: 0 0 auto;
-  color: var(--green-dark);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.55rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
   text-decoration: none;
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 1.85rem;
 }
 
 .primary-navigation {
@@ -1061,6 +1064,10 @@ input:disabled {
 
   .site-header {
     min-height: 4.5rem;
+  }
+
+  .brand img {
+    height: 1.5rem;
   }
 
   .menu-toggle {
