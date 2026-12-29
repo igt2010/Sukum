@@ -1,8 +1,14 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+BREVO_ACTION = (
+    "https://ddd18a52.sibforms.com/serve/MUIFANobI6DcLisJ63DEztoMiycK_DFusd1RsILbsjIO"
+    "ij4A9fYcNML5ALAKcV6UZ4tgM-rbpsEV6LH6PZVl2oFRV8xu_mZBw5UHtqQ_w4b1o3tv4dH7T_eXk89s"
+    "D4JfXr7xDb4L2-f9O7_BVsW5lDsOo0T-4QDiDDt4QM4ERnyDFlyca7dawyHBia9PMI9456vB00toeWXv-JFzFg=="
+)
 
 
 class PageParser(HTMLParser):
@@ -13,6 +19,7 @@ class PageParser(HTMLParser):
         self.scripts = []
         self.forms = []
         self.headings = []
+        self.controls = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
@@ -24,6 +31,8 @@ class PageParser(HTMLParser):
             self.scripts.append(values["src"])
         if tag == "form":
             self.forms.append(values)
+        if tag in {"input", "button"}:
+            self.controls.append(values)
         if tag in {"h1", "h2", "h3"}:
             self.headings.append(tag)
 
@@ -81,17 +90,60 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn('id="meditaciones"', source)
         self.assertNotIn(".mp3", source)
 
-    def test_pending_forms_do_not_submit_data(self):
+    def test_newsletter_form_posts_to_brevo(self):
         page = parse("index.html")
-        self.assertGreaterEqual(len(page.forms), 1)
-        for form in page.forms:
-            self.assertNotIn("action", form)
+        self.assertEqual(len(page.forms), 1)
+        form = page.forms[0]
+        self.assertEqual(form.get("id"), "sib-form")
+        self.assertEqual(form.get("method"), "POST")
+        self.assertEqual(form.get("action"), BREVO_ACTION)
+        self.assertTrue({"sib-form-container", "success-message", "error-message"} <= page.ids)
+        self.assertIn("https://sibforms.com/forms/end-form/build/main.js", page.scripts)
+
+    def test_newsletter_fields_are_enabled(self):
+        controls = parse("index.html").controls
+        fields = {c["name"]: c for c in controls if "name" in c}
+        self.assertEqual(set(fields), {"EMAIL", "email_address_check", "locale"})
+        self.assertIn("required", fields["EMAIL"])
+        self.assertIn("input--hidden", fields["email_address_check"]["class"])
+        self.assertEqual(fields["locale"]["value"], "es")
+        submits = [c for c in controls if c.get("type") == "submit"]
+        self.assertEqual(len(submits), 1)
+        for control in controls:
+            self.assertNotIn("disabled", control)
+
+    def test_newsletter_requires_unchecked_consent(self):
+        boxes = [c for c in parse("index.html").controls if c.get("type") == "checkbox"]
+        self.assertEqual(len(boxes), 1)
+        self.assertIn("required", boxes[0])
+        self.assertNotIn("checked", boxes[0])
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        form = re.search(r"<form.*?</form>", source, re.S).group(0)
+        self.assertRegex(form, r'class="sib-optin[^"]*" data-required="true"')
+        self.assertIn(f'for="{boxes[0]["id"]}"', form)
+        self.assertIn('href="privacidad.html"', form)
+
+    def test_newsletter_is_no_longer_blocked(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        section = re.search(r'<section id="contacto".*?</section>', source, re.S).group(0)
+        self.assertNotIn("próximamente", section.lower())
+        script = (ROOT / "scripts" / "site.js").read_text(encoding="utf-8")
+        self.assertNotIn("preventDefault", script)
+        for hook in ("data-brevo-pending", "data-form-status"):
+            self.assertNotIn(hook, script)
+            self.assertNotIn(hook, source)
+
+    def test_site_contains_no_api_keys(self):
+        files = [*ROOT.glob("*.html"), *(ROOT / "scripts").glob("*.js")]
+        for path in files:
+            source = path.read_text(encoding="utf-8").lower()
+            for forbidden in ("api-key", "api_key", "apikey", "xkeysib-", "xsmtpsib-", "api.brevo.com"):
+                self.assertNotIn(forbidden, source, f"{path.name}: {forbidden}")
 
     def test_interactive_hooks_match_site_script_contract(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertEqual(source.count("data-dialog-close"), 2)
         self.assertNotIn("data-resource-close", source)
-        self.assertIn("data-form-status", source)
 
     def test_site_script_uses_only_hooks_present_in_the_page(self):
         script = (ROOT / "scripts" / "site.js").read_text(encoding="utf-8")
@@ -102,8 +154,6 @@ class SiteContractTests(unittest.TestCase):
             "data-resource-open",
             "data-resource-dialog",
             "data-dialog-close",
-            "data-brevo-pending",
-            "data-form-status",
         ):
             self.assertIn(hook, script)
             self.assertIn(hook, page)

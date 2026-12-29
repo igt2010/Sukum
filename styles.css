@@ -421,9 +421,8 @@ button {
   background: var(--green-dark);
 }
 
-.button:disabled,
-input:disabled {
-  cursor: not-allowed;
+.button:disabled {
+  cursor: progress;
   opacity: 0.68;
 }
 
@@ -802,14 +801,9 @@ input:disabled {
   text-transform: uppercase;
 }
 
-.form-row {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.form-row input {
-  min-width: 0;
-  flex: 1;
+.newsletter-email {
+  display: block;
+  width: 100%;
   padding: 0.9rem 1.1rem;
   color: var(--ink);
   background: var(--white);
@@ -827,20 +821,84 @@ input:disabled {
   outline-color: var(--beige);
 }
 
-.form-status,
-.privacy-note {
-  margin-bottom: 0;
-  color: rgba(255, 253, 249, 0.75);
-  font-size: 0.75rem;
+/* Estados que activa el script de Brevo. */
+.newsletter-form .input--hidden,
+.newsletter-form .sib-hide-loader-icon,
+.newsletter-form .entry__error,
+.sib-form-message-panel {
+  display: none;
+}
+
+.newsletter-consent {
+  margin-block: 1.25rem;
+}
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.consent-row input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  margin: 0.1rem 0 0;
+  accent-color: var(--beige);
+  cursor: pointer;
+}
+
+.newsletter-form .privacy-note {
+  margin: 0;
+  color: rgba(255, 253, 249, 0.85);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: normal;
   line-height: 1.6;
+  text-transform: none;
+}
+
+.newsletter-submit {
+  gap: 0.6rem;
+}
+
+.newsletter-submit svg {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+  animation: newsletter-spin 0.9s linear infinite;
+}
+
+@keyframes newsletter-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.newsletter-form .entry__error,
+.form-status {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  color: #7a2e22;
+  background: #fbe9e3;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .form-status {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
+  font-size: 0.9rem;
 }
 
-.privacy-note {
-  margin-top: 0.5rem;
+.sib-form-message-panel--active {
+  display: block;
+}
+
+#success-message {
+  color: var(--green-dark);
+  background: var(--ivory);
 }
 
 .privacy-note a,
@@ -1215,11 +1273,7 @@ input:disabled {
     position: static;
   }
 
-  .form-row {
-    flex-direction: column;
-  }
-
-  .form-row .button {
+  .newsletter-submit {
     width: 100%;
   }
 
