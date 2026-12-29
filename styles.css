@@ -1210,6 +1210,11 @@ input:disabled {
     margin-inline: auto;
   }
 
+  /* En una sola columna la foto se desplaza con la página para no tapar el texto. */
+  .creators-photo {
+    position: static;
+  }
+
   .form-row {
     flex-direction: column;
   }
