@@ -62,12 +62,3 @@ dialog?.addEventListener("click", (event) => {
 });
 
 dialog?.addEventListener("close", () => dialogTrigger?.focus());
-
-document.querySelector("[data-brevo-pending]")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const status = event.currentTarget.querySelector("[data-form-status]");
-  if (status) {
-    status.textContent =
-      "La suscripción estará disponible cuando conectemos Sukum con Brevo.";
-  }
-});

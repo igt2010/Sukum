@@ -52,19 +52,18 @@ node --check scripts/site.js
 - **Portadas de las guías**: sustituye cada `.resource-cover` por la portada definitiva.
 - Usa WebP o AVIF, indica `width` y `height` y escribe un `alt` descriptivo.
 
-## Activar Brevo (pendiente)
+## Newsletter con Brevo
 
-Ahora mismo los formularios **no recogen ni envían datos**: el campo de correo y el botón están desactivados y los recursos abren un aviso de «próximamente».
+El formulario de Contacto (`#sib-form` en `index.html`) envía el correo al formulario público de Brevo. El script de Brevo (`sibforms.com`) valida los campos y muestra los mensajes en la misma página; conserva las clases e identificadores `sib-*`, `form__entry` y `entry__error` que utiliza.
 
-Para activarlos:
+- La casilla de consentimiento es obligatoria y la comprueba el script de Brevo en el navegador. No tiene atributo `name`, así que Brevo no la guarda. Para registrar el consentimiento en Brevo, añade allí el campo de consentimiento y traslada su `name` a la casilla.
+- **Nunca** pongas una clave API privada en el HTML ni en el JavaScript.
+- Completa y haz revisar `privacidad.html` y `cookies.html` antes de publicar el formulario.
+- Comprueba el correo de confirmación, el alta en la lista y la baja.
 
-1. Crea la cuenta de Brevo, una lista para recursos y otra para la newsletter.
-2. Crea los formularios con doble confirmación y copia sus enlaces o códigos públicos.
-3. Sustituye en `index.html` el formulario `data-brevo-pending` y los botones `data-resource-open`, y ajusta `scripts/site.js`.
-4. **Nunca** pongas una clave API privada en el HTML ni en el JavaScript.
-5. Completa y haz revisar `privacidad.html` y `cookies.html` **antes** de activar el envío.
-6. El consentimiento de la newsletter debe ser independiente de descargar una guía.
-7. Comprueba consentimiento, correo de confirmación, baja y entrega de cada guía.
+### Recursos gratuitos (pendiente)
+
+Los botones `data-resource-open` abren un aviso de «próximamente» y no recogen datos. Para activarlos, crea en Brevo los formularios de cada guía, sustituye esos botones y ajusta `scripts/site.js`. El consentimiento de la newsletter debe ser independiente de descargar una guía.
 
 ## Antes del lanzamiento definitivo
 
