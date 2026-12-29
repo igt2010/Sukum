@@ -169,6 +169,14 @@ class SiteContractTests(unittest.TestCase):
             self.assertIn("Borrador", source)
             self.assertIn('href="index.html', source)
 
+    def test_legal_drafts_describe_the_active_newsletter(self):
+        privacy = " ".join((ROOT / "privacidad.html").read_text(encoding="utf-8").split())
+        for stale in ("desactivados", "Se prevé utilizar Brevo"):
+            self.assertNotIn(stale, privacy)
+        for expected in ("Brevo", "consentimiento", "mailto:info@sukum.es", "AEPD"):
+            self.assertIn(expected, privacy)
+        self.assertIn("Brevo", (ROOT / "cookies.html").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
