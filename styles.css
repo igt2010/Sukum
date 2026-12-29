@@ -714,9 +714,9 @@ input:disabled {
 
 .creators-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2.5rem, 6vw, 5.5rem);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .creators-photo {
@@ -753,9 +753,18 @@ input:disabled {
   white-space: nowrap;
 }
 
-.creators-content > p:last-child {
-  margin-bottom: 0;
+.creators-story {
   color: var(--muted);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.creators-story p {
+  margin-bottom: 0.9rem;
+}
+
+.creators-story p:last-child {
+  margin-bottom: 0;
 }
 
 .newsletter {
@@ -1028,6 +1037,17 @@ input:disabled {
     gap: 3rem;
   }
 
+  /* En pantallas medianas el texto es más alto que la foto: esta acompaña la lectura. */
+  .creators-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+
+  .creators-photo {
+    position: sticky;
+    top: 7rem;
+  }
+
   .resource-grid {
     gap: 1rem;
   }
@@ -1202,6 +1222,11 @@ input:disabled {
 
   .creators-content {
     text-align: center;
+  }
+
+  /* Un texto largo se lee mejor alineado a la izquierda. */
+  .creators-story {
+    text-align: left;
   }
 
   .form-row {
