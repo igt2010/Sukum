@@ -48,7 +48,7 @@ node --check scripts/site.js
 
 - **Portada**: ya está en `images/portada.jpg` (1024×457). Para más nitidez en pantallas grandes, sustitúyela por una versión de al menos 1800 px de ancho con el mismo nombre.
 - **Diario**: reemplaza `.journal-visual` por una fotografía real del diario abierto.
-- **Creadoras**: en cada `article.creator`, sustituye la foto, el nombre («Nombre pendiente») y la biografía (hay un comentario `Sustituir este texto…`).
+- **Creadoras**: la fotografía conjunta está en `images/creadoras-sukum.jpg` (1024×768, formato 4:3). En cada `article.creator`, sustituye el nombre («Nombre pendiente») y la biografía (hay un comentario `Sustituir este texto…`).
 - **Portadas de las guías**: sustituye cada `.resource-cover` por la portada definitiva.
 - Usa WebP o AVIF, indica `width` y `height` y escribe un `alt` descriptivo.
 
@@ -70,7 +70,7 @@ Para activarlos:
 
 - Las tres páginas legales son **borradores**: faltan titular, NIF/CIF, domicilio y revisión profesional.
 - Confirma que `info@sukum.es` existe y funciona.
-- Sustituye los marcadores de fotografía y los textos de las creadoras.
+- Sustituye los nombres y los textos provisionales de las creadoras.
 - Si no quieres que Google Fonts se cargue desde Google, aloja las tipografías en el propio sitio.
 
 ## Meditaciones guiadas
