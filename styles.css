@@ -714,9 +714,9 @@ input:disabled {
 
 .creators-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2.5rem, 6vw, 5.5rem);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .creators-photo {
@@ -735,7 +735,7 @@ input:disabled {
 }
 
 .creators-role {
-  margin-bottom: 0.8rem;
+  margin-bottom: 1.2rem;
   color: var(--green-dark);
   font-size: 0.68rem;
   font-weight: 600;
@@ -743,19 +743,18 @@ input:disabled {
   text-transform: uppercase;
 }
 
-.creators-content h3 {
-  margin-bottom: 1.4rem;
-  font-size: clamp(2rem, 3vw, 2.8rem);
-  line-height: 1.1;
-}
-
-.creators-content h3 span {
-  white-space: nowrap;
-}
-
-.creators-content > p:last-child {
-  margin-bottom: 0;
+.creators-story {
   color: var(--muted);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.creators-story p {
+  margin-bottom: 0.9rem;
+}
+
+.creators-story p:last-child {
+  margin-bottom: 0;
 }
 
 .newsletter {
@@ -1028,6 +1027,17 @@ input:disabled {
     gap: 3rem;
   }
 
+  /* En pantallas medianas el texto es más alto que la foto: esta acompaña la lectura. */
+  .creators-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+
+  .creators-photo {
+    position: sticky;
+    top: 7rem;
+  }
+
   .resource-grid {
     gap: 1rem;
   }
@@ -1198,10 +1208,6 @@ input:disabled {
   .creators-layout {
     max-width: 28rem;
     margin-inline: auto;
-  }
-
-  .creators-content {
-    text-align: center;
   }
 
   .form-row {
