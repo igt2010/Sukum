@@ -698,6 +698,14 @@ button {
   color: var(--muted);
 }
 
+.resource-card .subtitle {
+  margin-bottom: 0.8rem;
+  color: var(--green-dark);
+  font-size: clamp(1.35rem, 1.7vw, 1.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 .resource-card .button {
   align-self: flex-start;
   margin-top: auto;
