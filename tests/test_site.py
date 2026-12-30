@@ -11,6 +11,13 @@ BREVO_ACTION = (
     "ij4A9fYcNML5ALAKcV6UZ4tgM-rbpsEV6LH6PZVl2oFRV8xu_mZBw5UHtqQ_w4b1o3tv4dH7T_eXk89s"
     "D4JfXr7xDb4L2-f9O7_BVsW5lDsOo0T-4QDiDDt4QM4ERnyDFlyca7dawyHBia9PMI9456vB00toeWXv-JFzFg=="
 )
+RITUAL_PAGE = "ritual-de-luz.html"
+RITUAL_ACTION = (
+    "https://ddd18a52.sibforms.com/serve/MUIFAJPuvGswWPrJEpRv76DbziNB-OT5U4GqnjRprPIU"
+    "d9kpfGFHLaTVBBMWrAGSENIOGHbOJFD5fg11DJwdx05yzNs1mOvKB1hRpG1LFPwpcEBTLMLFMCx7aBTg"
+    "GapYvVqEstG_pOpsKdOEJvGrDjryIomvlphB3Wq3VeQ42VCp83CEyekZguLn8Z0OyH9Uudrzcss16f7y"
+    "Z-rNqg=="
+)
 
 
 class PageParser(HTMLParser):
@@ -83,17 +90,18 @@ class SiteContractTests(unittest.TestCase):
         import re
 
         versions = set()
-        for name in ("index.html", "aviso-legal.html", "privacidad.html", "cookies.html"):
+        for name in ("index.html", RITUAL_PAGE, "aviso-legal.html", "privacidad.html", "cookies.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
             css = re.findall(r'href="styles\.css\?v=([\w.-]+)"', source)
             self.assertEqual(len(css), 1, f"{name}: styles.css sin versión")
             versions.update(css)
-        script = re.findall(
-            r'src="scripts/site\.js\?v=([\w.-]+)"',
-            (ROOT / "index.html").read_text(encoding="utf-8"),
-        )
-        self.assertEqual(len(script), 1, "site.js sin versión")
-        versions.update(script)
+        for name in ("index.html", RITUAL_PAGE):
+            script = re.findall(
+                r'src="scripts/site\.js\?v=([\w.-]+)"',
+                (ROOT / name).read_text(encoding="utf-8"),
+            )
+            self.assertEqual(len(script), 1, f"{name}: site.js sin versión")
+            versions.update(script)
         self.assertEqual(len(versions), 1, f"versiones distintas: {versions}")
 
     def test_amazon_and_legal_links_exist(self):
@@ -225,6 +233,106 @@ class SiteContractTests(unittest.TestCase):
         for hook in ("data-brevo-pending", "data-form-status"):
             self.assertNotIn(hook, script)
             self.assertNotIn(hook, source)
+
+    def ritual_source(self):
+        return (ROOT / RITUAL_PAGE).read_text(encoding="utf-8")
+
+    def test_ritual_form_posts_to_its_own_brevo_form(self):
+        page = parse(RITUAL_PAGE)
+        self.assertEqual(page.headings.count("h1"), 1)
+        # El script de Brevo solo maneja un formulario por página.
+        self.assertEqual(len(page.forms), 1)
+        form = page.forms[0]
+        self.assertEqual(form.get("id"), "sib-form")
+        self.assertEqual(form.get("method"), "POST")
+        self.assertEqual(form.get("action"), RITUAL_ACTION)
+        self.assertNotEqual(RITUAL_ACTION, BREVO_ACTION)
+        self.assertTrue(
+            {"sib-form-container", "sib-container", "success-message", "error-message"}
+            <= page.ids
+        )
+        self.assertIn("https://sibforms.com/forms/end-form/build/main.js", page.scripts)
+
+    def test_ritual_fields_match_the_brevo_embed(self):
+        controls = parse(RITUAL_PAGE).controls
+        fields = {c["name"]: c for c in controls if "name" in c}
+        self.assertEqual(set(fields), {"EMAIL", "email_address_check", "locale"})
+        self.assertIn("required", fields["EMAIL"])
+        self.assertIn("input--hidden", fields["email_address_check"]["class"])
+        self.assertEqual(fields["locale"]["value"], "es")
+        submits = [c for c in controls if c.get("type") == "submit"]
+        self.assertEqual(len(submits), 1)
+        self.assertEqual(submits[0].get("form"), "sib-form")
+        for control in controls:
+            self.assertNotIn("disabled", control)
+
+    def test_ritual_requires_unchecked_browser_only_consent(self):
+        boxes = [c for c in parse(RITUAL_PAGE).controls if c.get("type") == "checkbox"]
+        self.assertEqual(len(boxes), 1)
+        self.assertIn("required", boxes[0])
+        self.assertNotIn("checked", boxes[0])
+        self.assertNotIn("name", boxes[0])
+        form = re.search(r"<form.*?</form>", self.ritual_source(), re.S).group(0)
+        self.assertRegex(form, r'class="sib-optin[^"]*" data-required="true"')
+        label = re.search(rf'<label for="{boxes[0]["id"]}".*?</label>', form, re.S).group(0)
+        self.assertIn('href="privacidad.html"', label)
+        text = " ".join(re.sub(r"<[^>]+>", "", label).split())
+        for expected in ("esta guía por correo", "he leído la política de privacidad", "baja en cualquier momento"):
+            self.assertIn(expected, text)
+
+    def test_ritual_page_keeps_brevo_messages(self):
+        source = self.ritual_source()
+        for panel, message in (
+            ("success-message", "Próximamente te enviaremos el Ritual"),
+            ("error-message", "No hemos podido validar tu suscripción."),
+        ):
+            found = re.search(rf'id="{panel}"[^>]*>\s*<span[^>]*>([^<]*)</span>', source)
+            self.assertEqual(found.group(1), message)
+        # Los mensajes de validación son los mismos que trae el código de Brevo.
+        config = r"window\.REQUIRED_CODE_ERROR_MESSAGE.*?var AUTOHIDE = Boolean\(0\);"
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(re.search(config, source, re.S).group(0), re.search(config, home, re.S).group(0))
+
+    def test_ritual_page_copy_is_about_the_ritual(self):
+        source = self.ritual_source()
+        visible = re.sub(r"<script.*?</script>|<!--.*?-->", "", source, flags=re.S)
+        visible = re.sub(r'<div id="(success|error)-message".*?</div>', "", visible, flags=re.S)
+        text = " ".join(re.sub(r"<[^>]+>", " ", visible).split()).lower()
+        for stale in ("newsletter", "suscrib", "suscrip", "novedades"):
+            self.assertNotIn(stale, text)
+        for pattern in (r"<h1[^>]*>(.*?)</h1>", r'<label for="EMAIL">(.*?)</label>', r"</svg>\s*([^<]*)</button>"):
+            self.assertIn("Ritual", re.search(pattern, source, re.S).group(1))
+
+    def test_ritual_page_links_resolve(self):
+        home = parse("index.html")
+        hrefs = {link.get("href") for link in parse(RITUAL_PAGE).links}
+        self.assertTrue({"aviso-legal.html", "privacidad.html", "cookies.html"} <= hrefs)
+        for href in hrefs:
+            if href.startswith(("#", "mailto:")):
+                continue
+            path, _, anchor = href.partition("#")
+            self.assertTrue((ROOT / path).is_file(), href)
+            if anchor:
+                self.assertEqual(path, "index.html")
+                self.assertIn(anchor, home.ids)
+
+    def test_ritual_page_stays_unlinked_until_confirmed(self):
+        robots = [m.get("content") for m in parse(RITUAL_PAGE).metas if m.get("name") == "robots"]
+        self.assertEqual(robots, ["noindex"])
+        for path in ROOT.glob("*.html"):
+            if path.name != RITUAL_PAGE:
+                source = path.read_text(encoding="utf-8")
+                self.assertNotIn("ritual-de-luz.html", source, path.name)
+                self.assertNotIn(RITUAL_ACTION, source, path.name)
+
+    def test_home_ritual_buttons_still_open_the_coming_soon_dialog(self):
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        cards = re.findall(r'<article class="resource-card">.*?</article>', home, re.S)
+        for title in ("Ritual de Luz · Mañanas", "Ritual de Luz · Noches"):
+            card = next(c for c in cards if f"<h3>{title}</h3>" in c)
+            self.assertRegex(card, r'<button [^>]*type="button" data-resource-open>')
+            self.assertNotIn("<a ", card)
+        self.assertIn("Este recurso estará disponible próximamente", home)
 
     def test_site_contains_no_api_keys(self):
         files = [*ROOT.glob("*.html"), ROOT / BOOK_SHORT_LINK, *(ROOT / "scripts").glob("*.js")]

@@ -770,6 +770,7 @@ button {
   color: var(--beige);
 }
 
+.newsletter h1,
 .newsletter h2 {
   max-width: 15ch;
   margin: 0 auto 1.5rem;
@@ -908,6 +909,33 @@ button {
 
 .contact-line {
   margin-bottom: 0;
+}
+
+/* Página propia de una guía: reutiliza el aspecto del formulario de la newsletter. */
+.guide-page {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.guide-signup {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  padding-block: clamp(2.5rem, 4vw, 3.5rem) calc(1.5rem + var(--curve));
+}
+
+.guide-signup .section-inner > p {
+  text-wrap: balance;
+}
+
+.guide-signup::before {
+  display: none;
+}
+
+.guide-signup h1 {
+  max-width: none;
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
 }
 
 .resource-dialog {

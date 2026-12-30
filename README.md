@@ -6,6 +6,7 @@ Web de una sola página para Sukum: marca, diario **Sukum 7**, recursos gratuito
 
 ```
 index.html            Página principal (one-page)
+ritual-de-luz.html    Vista previa del formulario de una guía (sin enlazar)
 styles.css            Sistema visual responsive
 scripts/site.js       Menú móvil, enlace activo y diálogo de recursos
 aviso-legal.html      Borrador de aviso legal
@@ -65,6 +66,13 @@ El formulario de Contacto (`#sib-form` en `index.html`) envía el correo al form
 
 Los botones `data-resource-open` abren un aviso de «próximamente» y no recogen datos. Para activarlos, crea en Brevo los formularios de cada guía, sustituye esos botones y ajusta `scripts/site.js`. El consentimiento de la newsletter debe ser independiente de descargar una guía.
 
+`ritual-de-luz.html` es una vista previa del formulario de Brevo para una de las guías Ritual de Luz. Va en una página propia porque el script de Brevo solo maneja un formulario por página. Sigue el mismo patrón que la newsletter, no está enlazada desde la web y lleva `noindex`. Antes de activarla:
+
+- Confirma a qué guía corresponde y ajusta el título, la descripción y el nombre del archivo.
+- Configura en Brevo la lista, la entrega del PDF y los textos del formulario y de los correos. Si cambias allí los mensajes de éxito o de error, cópialos también en la página.
+- Actualiza `privacidad.html` y `cookies.html`, que todavía no contemplan la entrega de guías.
+- Sustituye el botón de esa guía en `index.html` por un enlace, quita `noindex` y adapta las pruebas.
+
 ## Antes del lanzamiento definitivo
 
 - Las tres páginas legales son **borradores**: faltan titular, NIF/CIF, domicilio y revisión profesional.
@@ -87,7 +95,7 @@ La rama `main` se publica automáticamente en https://www.sukum.es (dominio pers
 
 **No borres ni modifiques el archivo `CNAME`** de la raíz (contiene `www.sukum.es`): si desaparece, GitHub Pages deja de servir el dominio personalizado.
 
-**Versión de los recursos.** GitHub Pages hace que los navegadores guarden cada archivo unos 10 minutos. Para que nadie vea el HTML nuevo con un CSS antiguo, `styles.css` y `scripts/site.js` se enlazan con `?v=AAAAMMDD-N` en las cuatro páginas HTML. **Cada vez que cambies `styles.css` o `site.js`, sube ese número en todas las páginas** (el test `test_assets_are_versioned...` comprueba que coincidan).
+**Versión de los recursos.** GitHub Pages hace que los navegadores guarden cada archivo unos 10 minutos. Para que nadie vea el HTML nuevo con un CSS antiguo, `styles.css` y `scripts/site.js` se enlazan con `?v=AAAAMMDD-N` en todas las páginas HTML que los usan. **Cada vez que cambies `styles.css` o `site.js`, sube ese número en todas las páginas** (el test `test_assets_are_versioned...` comprueba que coincidan).
 
 Otras opciones válidas: Netlify o Cloudflare Pages (sin comando de compilación, directorio de publicación `.`) o cualquier servidor que sirva archivos estáticos.
 
