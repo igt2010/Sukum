@@ -4,6 +4,8 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+AMAZON_BOOK_URL = "https://www.amazon.es/dp/B0HRMMMY6G"
+BOOK_SHORT_LINK = "libro/index.html"
 BREVO_ACTION = (
     "https://ddd18a52.sibforms.com/serve/MUIFANobI6DcLisJ63DEztoMiycK_DFusd1RsILbsjIO"
     "ij4A9fYcNML5ALAKcV6UZ4tgM-rbpsEV6LH6PZVl2oFRV8xu_mZBw5UHtqQ_w4b1o3tv4dH7T_eXk89s"
@@ -20,11 +22,17 @@ class PageParser(HTMLParser):
         self.forms = []
         self.headings = []
         self.controls = []
+        self.metas = []
+        self.head_links = []
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         if "id" in values:
             self.ids.add(values["id"])
+        if tag == "meta":
+            self.metas.append(values)
+        if tag == "link":
+            self.head_links.append(values)
         if tag == "a":
             self.links.append(values)
         if tag == "script" and values.get("src"):
@@ -78,11 +86,43 @@ class SiteContractTests(unittest.TestCase):
     def test_amazon_and_legal_links_exist(self):
         page = parse("index.html")
         hrefs = {link.get("href") for link in page.links}
-        self.assertIn("https://www.amazon.es/dp/B0HRMMMY6G", hrefs)
+        self.assertIn(AMAZON_BOOK_URL, hrefs)
         self.assertNotIn("https://www.amazon.es/dp/B0HQ4X8MDZ", hrefs)
         self.assertTrue(
             {"aviso-legal.html", "privacidad.html", "cookies.html"} <= hrefs
         )
+
+    def test_book_short_link_redirects_immediately_to_amazon(self):
+        self.assertTrue((ROOT / BOOK_SHORT_LINK).is_file())
+        # A root libro.html would compete with libro/ for the /libro path.
+        self.assertFalse((ROOT / "libro.html").exists())
+        page = parse(BOOK_SHORT_LINK)
+        refreshes = [
+            meta.get("content")
+            for meta in page.metas
+            if (meta.get("http-equiv") or "").lower() == "refresh"
+        ]
+        self.assertEqual(refreshes, [f"0; url={AMAZON_BOOK_URL}"])
+        canonicals = [
+            link.get("href") for link in page.head_links if link.get("rel") == "canonical"
+        ]
+        self.assertEqual(canonicals, [AMAZON_BOOK_URL])
+
+    def test_book_short_link_has_visible_fallback_in_spanish(self):
+        page = parse(BOOK_SHORT_LINK)
+        self.assertEqual([link.get("href") for link in page.links], [AMAZON_BOOK_URL])
+        self.assertNotIn("hidden", page.links[0])
+        source = (ROOT / BOOK_SHORT_LINK).read_text(encoding="utf-8")
+        self.assertIn('<html lang="es">', source)
+        self.assertRegex(source, r"<a [^>]*>Descubre Sukum 7 en Amazon</a>")
+
+    def test_book_short_link_matches_main_page_amazon_link(self):
+        main_links = {
+            link["href"]
+            for link in parse("index.html").links
+            if "amazon." in (link.get("href") or "")
+        }
+        self.assertEqual(main_links, {AMAZON_BOOK_URL})
 
     def test_meditations_are_not_exposed(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8").lower()
@@ -134,7 +174,7 @@ class SiteContractTests(unittest.TestCase):
             self.assertNotIn(hook, source)
 
     def test_site_contains_no_api_keys(self):
-        files = [*ROOT.glob("*.html"), *(ROOT / "scripts").glob("*.js")]
+        files = [*ROOT.glob("*.html"), ROOT / BOOK_SHORT_LINK, *(ROOT / "scripts").glob("*.js")]
         for path in files:
             source = path.read_text(encoding="utf-8").lower()
             for forbidden in ("api-key", "api_key", "apikey", "xkeysib-", "xsmtpsib-", "api.brevo.com"):
