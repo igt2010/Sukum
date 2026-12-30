@@ -6,7 +6,7 @@ Web de una sola página para Sukum: marca, diario **Sukum 7**, recursos gratuito
 
 ```
 index.html            Página principal (one-page)
-ritual-de-luz.html    Vista previa del formulario de una guía (sin enlazar)
+ritual-de-luz-mananas.html  Formulario de la guía Ritual de Luz · Mañanas
 styles.css            Sistema visual responsive
 scripts/site.js       Menú móvil, enlace activo y diálogo de recursos
 aviso-legal.html      Borrador de aviso legal
@@ -62,20 +62,18 @@ El formulario de Contacto (`#sib-form` en `index.html`) envía el correo al form
 - Completa y haz revisar `privacidad.html` y `cookies.html` antes de publicar el formulario.
 - Comprueba el correo de confirmación, el alta en la lista y la baja.
 
-### Recursos gratuitos (pendiente)
+### Recursos gratuitos
 
-Los botones `data-resource-open` abren un aviso de «próximamente» y no recogen datos. Para activarlos, crea en Brevo los formularios de cada guía, sustituye esos botones y ajusta `scripts/site.js`. El consentimiento de la newsletter debe ser independiente de descargar una guía.
+El botón de **Ritual de Luz · Mañanas** lleva a `ritual-de-luz-mananas.html`, con su propio formulario de Brevo. Cada guía necesita una página propia porque el script de Brevo solo maneja un formulario por página. Sigue el mismo patrón que la newsletter, incluida la casilla de consentimiento que solo se comprueba en el navegador.
 
-`ritual-de-luz.html` es una vista previa del formulario de Brevo para una de las guías Ritual de Luz. Va en una página propia porque el script de Brevo solo maneja un formulario por página. Sigue el mismo patrón que la newsletter, no está enlazada desde la web y lleva `noindex`. Antes de activarla:
-
-- Confirma a qué guía corresponde y ajusta el título, la descripción y el nombre del archivo.
-- Configura en Brevo la lista, la entrega del PDF y los textos del formulario y de los correos. Si cambias allí los mensajes de éxito o de error, cópialos también en la página.
-- Actualiza `privacidad.html` y `cookies.html`, que todavía no contemplan la entrega de guías.
-- Sustituye el botón de esa guía en `index.html` por un enlace, quita `noindex` y adapta las pruebas.
+- Los mensajes de éxito y de error están escritos en la página. Si cambian en Brevo, actualízalos también aquí.
+- En Brevo, el formulario debe ir a una lista propia de la guía, separada de la newsletter, y tener configurada la entrega del PDF. `privacidad.html` afirma que solicitar una guía no suscribe a la newsletter.
+- Los botones `data-resource-open` de las demás guías abren un aviso de «próximamente» y no recogen datos. Para activar otra, crea su formulario en Brevo y una página como esta, sustituye su botón por un enlace y adapta las pruebas.
+- El consentimiento de la newsletter debe ser independiente de descargar una guía.
 
 ## Antes del lanzamiento definitivo
 
-- Las tres páginas legales son **borradores**: faltan titular, NIF/CIF, domicilio y revisión profesional.
+- Las tres páginas legales son **borradores**: faltan titular, NIF/CIF, domicilio, el plazo de conservación para quien solo pide una guía y revisión profesional.
 - Confirma que `info@sukum.es` existe y funciona.
 - Si no quieres que Google Fonts se cargue desde Google, aloja las tipografías en el propio sitio.
 

@@ -11,7 +11,7 @@ BREVO_ACTION = (
     "ij4A9fYcNML5ALAKcV6UZ4tgM-rbpsEV6LH6PZVl2oFRV8xu_mZBw5UHtqQ_w4b1o3tv4dH7T_eXk89s"
     "D4JfXr7xDb4L2-f9O7_BVsW5lDsOo0T-4QDiDDt4QM4ERnyDFlyca7dawyHBia9PMI9456vB00toeWXv-JFzFg=="
 )
-RITUAL_PAGE = "ritual-de-luz.html"
+RITUAL_PAGE = "ritual-de-luz-mananas.html"
 RITUAL_ACTION = (
     "https://ddd18a52.sibforms.com/serve/MUIFAJPuvGswWPrJEpRv76DbziNB-OT5U4GqnjRprPIU"
     "d9kpfGFHLaTVBBMWrAGSENIOGHbOJFD5fg11DJwdx05yzNs1mOvKB1hRpG1LFPwpcEBTLMLFMCx7aBTg"
@@ -280,11 +280,11 @@ class SiteContractTests(unittest.TestCase):
         for expected in ("esta guía por correo", "he leído la política de privacidad", "baja en cualquier momento"):
             self.assertIn(expected, text)
 
-    def test_ritual_page_keeps_brevo_messages(self):
+    def test_ritual_page_messages(self):
         source = self.ritual_source()
         for panel, message in (
             ("success-message", "Próximamente te enviaremos el Ritual"),
-            ("error-message", "No hemos podido validar tu suscripción."),
+            ("error-message", "No hemos podido tramitar tu solicitud. Inténtalo de nuevo."),
         ):
             found = re.search(rf'id="{panel}"[^>]*>\s*<span[^>]*>([^<]*)</span>', source)
             self.assertEqual(found.group(1), message)
@@ -296,7 +296,6 @@ class SiteContractTests(unittest.TestCase):
     def test_ritual_page_copy_is_about_the_ritual(self):
         source = self.ritual_source()
         visible = re.sub(r"<script.*?</script>|<!--.*?-->", "", source, flags=re.S)
-        visible = re.sub(r'<div id="(success|error)-message".*?</div>', "", visible, flags=re.S)
         text = " ".join(re.sub(r"<[^>]+>", " ", visible).split()).lower()
         for stale in ("newsletter", "suscrib", "suscrip", "novedades"):
             self.assertNotIn(stale, text)
@@ -316,23 +315,39 @@ class SiteContractTests(unittest.TestCase):
                 self.assertEqual(path, "index.html")
                 self.assertIn(anchor, home.ids)
 
-    def test_ritual_page_stays_unlinked_until_confirmed(self):
-        robots = [m.get("content") for m in parse(RITUAL_PAGE).metas if m.get("name") == "robots"]
-        self.assertEqual(robots, ["noindex"])
-        for path in ROOT.glob("*.html"):
-            if path.name != RITUAL_PAGE:
-                source = path.read_text(encoding="utf-8")
-                self.assertNotIn("ritual-de-luz.html", source, path.name)
-                self.assertNotIn(RITUAL_ACTION, source, path.name)
+    def test_ritual_page_shows_the_mananas_guide(self):
+        source = self.ritual_source()
+        self.assertIn("<title>Ritual de Luz · Mañanas · Sukum</title>", source)
+        self.assertRegex(source, r"<h1[^>]*>Ritual de Luz&nbsp;· Mañanas</h1>")
+        cover = re.search(r'<img\s+src="(images/ritual-de-luz-mananas\.jpg)"\s+width="(\d+)"\s+height="(\d+)"\s+alt="([^"]+)"', source)
+        self.assertIsNotNone(cover)
+        size = jpeg_size((ROOT / cover.group(1)).read_bytes())
+        self.assertEqual(size, (int(cover.group(2)), int(cover.group(3))))
+        self.assertFalse((ROOT / "ritual-de-luz.html").exists())
+        self.assertNotIn("noindex", source)
+        self.assertNotIn(RITUAL_ACTION, (ROOT / "index.html").read_text(encoding="utf-8"))
 
-    def test_home_ritual_buttons_still_open_the_coming_soon_dialog(self):
+    def test_only_mananas_button_links_to_its_form(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
-        cards = re.findall(r'<article class="resource-card">.*?</article>', home, re.S)
-        for title in ("Ritual de Luz · Mañanas", "Ritual de Luz · Noches"):
-            card = next(c for c in cards if f"<h3>{title}</h3>" in c)
+        cards = {
+            re.search(r"<h3>(.*?)</h3>", card).group(1): card
+            for card in re.findall(r'<article class="resource-card">.*?</article>', home, re.S)
+        }
+        mananas = cards.pop("Ritual de Luz · Mañanas")
+        self.assertRegex(mananas, rf'<a [^>]*href="{re.escape(RITUAL_PAGE)}">\s*Quiero esta guía\s*</a>')
+        self.assertNotIn("data-resource-open", mananas)
+        self.assertEqual(home.count(RITUAL_PAGE), 1)
+        self.assertEqual(set(cards), {"Ritual de Luz · Noches", "Soplo de Luz · Respiración consciente"})
+        for card in cards.values():
             self.assertRegex(card, r'<button [^>]*type="button" data-resource-open>')
             self.assertNotIn("<a ", card)
-        self.assertIn("Este recurso estará disponible próximamente", home)
+
+    def test_coming_soon_dialog_does_not_contradict_the_active_form(self):
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        dialog = " ".join(re.search(r"<dialog.*?</dialog>", home, re.S).group(0).split()).lower()
+        self.assertIn("este recurso estará disponible próximamente", dialog)
+        for stale in ("no solicitamos", "ningún dato personal", "las guías gratuitas"):
+            self.assertNotIn(stale, dialog)
 
     def test_site_contains_no_api_keys(self):
         files = [*ROOT.glob("*.html"), ROOT / BOOK_SHORT_LINK, *(ROOT / "scripts").glob("*.js")]
@@ -377,6 +392,21 @@ class SiteContractTests(unittest.TestCase):
         for expected in ("Brevo", "consentimiento", "mailto:info@sukum.es", "AEPD"):
             self.assertIn(expected, privacy)
         self.assertIn("Brevo", (ROOT / "cookies.html").read_text(encoding="utf-8"))
+
+    def test_legal_drafts_describe_guide_delivery(self):
+        privacy = " ".join((ROOT / "privacidad.html").read_text(encoding="utf-8").split())
+        for stale in ("todavía no están disponibles", "no recogemos datos"):
+            self.assertNotIn(stale, privacy)
+        for expected in (
+            "solicitas una guía gratuita",
+            "enviarte la guía gratuita que solicites",
+            "independiente de la entrega de una guía",
+            "las solicitudes de guías y los envíos a través de Brevo",
+            "Estos datos no están completados todavía",
+        ):
+            self.assertIn(expected, privacy)
+        cookies = " ".join((ROOT / "cookies.html").read_text(encoding="utf-8").split())
+        self.assertIn("de las guías gratuitas cargan un script desde los servidores de Brevo", cookies)
 
 
 if __name__ == "__main__":
