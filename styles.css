@@ -39,10 +39,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-
 h1,
 h2,
 h3,
@@ -770,6 +766,7 @@ button {
   color: var(--beige);
 }
 
+.newsletter h1,
 .newsletter h2 {
   max-width: 15ch;
   margin: 0 auto 1.5rem;
@@ -910,54 +907,63 @@ button {
   margin-bottom: 0;
 }
 
-.resource-dialog {
-  width: min(38rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  color: var(--ink);
-  background: var(--white);
-  border: 0;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+/* Página propia de una guía: reutiliza el aspecto del formulario de la newsletter. */
+.guide-page {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
 }
 
-.resource-dialog::backdrop {
-  background: rgba(49, 39, 34, 0.62);
-  backdrop-filter: blur(0.25rem);
-}
-
-.dialog-content {
-  position: relative;
-  padding: clamp(2rem, 6vw, 4rem);
-  text-align: center;
-}
-
-.dialog-content h2 {
-  margin-bottom: 1.25rem;
-  font-size: clamp(2.3rem, 5vw, 3.6rem);
-}
-
-.dialog-content p {
-  margin-bottom: 1.75rem;
-  color: var(--muted);
-}
-
-.dialog-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
+.guide-signup {
   display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  place-items: center;
-  color: var(--green-dark);
-  background: var(--ivory);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 1.6rem;
-  line-height: 1;
+  flex: 1;
+  align-content: center;
+  padding-block: clamp(2.5rem, 4vw, 3.5rem) calc(1.5rem + var(--curve));
+}
+
+.guide-signup::before {
+  display: none;
+}
+
+.guide-signup .guide-layout {
+  display: grid;
+  max-width: 66rem;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  text-align: left;
+}
+
+.guide-cover {
+  overflow: hidden;
+  aspect-ratio: 0.707;
+  background: var(--beige);
+  border-radius: var(--radius-lg) var(--radius-sm) var(--radius-lg) var(--radius-sm);
+  box-shadow: 0 1.5rem 4rem rgba(20, 40, 37, 0.35);
+}
+
+.guide-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guide-signup h1 {
+  max-width: none;
+  margin-inline: 0;
+  font-size: clamp(2.8rem, 5vw, 4.25rem);
+}
+
+.guide-intro {
+  max-width: 40rem;
+  margin-bottom: 2rem;
+  color: rgba(255, 253, 249, 0.82);
+  text-wrap: pretty;
+}
+
+.guide-signup .newsletter-form {
+  margin-inline: 0;
 }
 
 .site-footer {
@@ -1275,6 +1281,23 @@ button {
 
   .newsletter-submit {
     width: 100%;
+  }
+
+  .guide-signup .guide-layout {
+    max-width: 32rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    text-align: center;
+  }
+
+  .guide-cover {
+    width: 11rem;
+    margin-inline: auto;
+    border-radius: 1.25rem 0.5rem 1.25rem 0.5rem;
+  }
+
+  .guide-intro {
+    margin-bottom: 1.5rem;
   }
 
   .site-footer {

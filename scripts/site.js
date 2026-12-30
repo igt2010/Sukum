@@ -42,23 +42,3 @@ if ("IntersectionObserver" in window) {
   );
   sections.forEach((section) => observer.observe(section));
 }
-
-const dialog = document.querySelector("[data-resource-dialog]");
-let dialogTrigger = null;
-
-document.querySelectorAll("[data-resource-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    dialogTrigger = button;
-    dialog?.showModal();
-  });
-});
-
-dialog?.querySelectorAll("[data-dialog-close]").forEach((button) => {
-  button.addEventListener("click", () => dialog.close());
-});
-
-dialog?.addEventListener("click", (event) => {
-  if (event.target === dialog) dialog.close();
-});
-
-dialog?.addEventListener("close", () => dialogTrigger?.focus());

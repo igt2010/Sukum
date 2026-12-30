@@ -6,8 +6,11 @@ Web de una sola página para Sukum: marca, diario **Sukum 7**, recursos gratuito
 
 ```
 index.html            Página principal (one-page)
+ritual-de-luz-mananas.html  Formulario de la guía Ritual de Luz · Mañanas
+ritual-de-luz-noches.html   Formulario de la guía Ritual de Luz · Noches
+soplo-de-luz.html     Formulario de la guía Soplo de Luz
 styles.css            Sistema visual responsive
-scripts/site.js       Menú móvil, enlace activo y diálogo de recursos
+scripts/site.js       Menú móvil y enlace activo
 aviso-legal.html      Borrador de aviso legal
 privacidad.html       Borrador de política de privacidad
 cookies.html          Borrador de política de cookies
@@ -61,13 +64,18 @@ El formulario de Contacto (`#sib-form` en `index.html`) envía el correo al form
 - Completa y haz revisar `privacidad.html` y `cookies.html` antes de publicar el formulario.
 - Comprueba el correo de confirmación, el alta en la lista y la baja.
 
-### Recursos gratuitos (pendiente)
+### Recursos gratuitos
 
-Los botones `data-resource-open` abren un aviso de «próximamente» y no recogen datos. Para activarlos, crea en Brevo los formularios de cada guía, sustituye esos botones y ajusta `scripts/site.js`. El consentimiento de la newsletter debe ser independiente de descargar una guía.
+Cada botón «Quiero esta guía» lleva a la página de su guía (`ritual-de-luz-mananas.html`, `ritual-de-luz-noches.html` y `soplo-de-luz.html`), cada una con su propio formulario de Brevo. Cada guía necesita una página propia porque el script de Brevo solo maneja un formulario por página. Siguen el mismo patrón que la newsletter, incluida la casilla de consentimiento que solo se comprueba en el navegador.
+
+- Los mensajes de éxito y de error están escritos en cada página. Si cambian en Brevo, actualízalos también aquí. En `soplo-de-luz.html` el mensaje de éxito sustituye al genérico de suscripción que traía Brevo.
+- En Brevo, cada formulario debe ir a una lista propia de la guía, separada de la newsletter, y tener configurada la entrega del PDF. `privacidad.html` afirma que solicitar una guía no suscribe a la newsletter.
+- Para añadir otra guía, crea su formulario en Brevo y una página como estas, enlázala desde `index.html` y añádela a `GUIDES` en las pruebas.
+- El consentimiento de la newsletter debe ser independiente de descargar una guía.
 
 ## Antes del lanzamiento definitivo
 
-- Las tres páginas legales son **borradores**: faltan titular, NIF/CIF, domicilio y revisión profesional.
+- Las tres páginas legales son **borradores**: faltan titular, NIF/CIF, domicilio, el plazo de conservación para quien solo pide una guía y revisión profesional.
 - Confirma que `info@sukum.es` existe y funciona.
 - Si no quieres que Google Fonts se cargue desde Google, aloja las tipografías en el propio sitio.
 
@@ -87,7 +95,7 @@ La rama `main` se publica automáticamente en https://www.sukum.es (dominio pers
 
 **No borres ni modifiques el archivo `CNAME`** de la raíz (contiene `www.sukum.es`): si desaparece, GitHub Pages deja de servir el dominio personalizado.
 
-**Versión de los recursos.** GitHub Pages hace que los navegadores guarden cada archivo unos 10 minutos. Para que nadie vea el HTML nuevo con un CSS antiguo, `styles.css` y `scripts/site.js` se enlazan con `?v=AAAAMMDD-N` en las cuatro páginas HTML. **Cada vez que cambies `styles.css` o `site.js`, sube ese número en todas las páginas** (el test `test_assets_are_versioned...` comprueba que coincidan).
+**Versión de los recursos.** GitHub Pages hace que los navegadores guarden cada archivo unos 10 minutos. Para que nadie vea el HTML nuevo con un CSS antiguo, `styles.css` y `scripts/site.js` se enlazan con `?v=AAAAMMDD-N` en todas las páginas HTML que los usan. **Cada vez que cambies `styles.css` o `site.js`, sube ese número en todas las páginas** (el test `test_assets_are_versioned...` comprueba que coincidan).
 
 Otras opciones válidas: Netlify o Cloudflare Pages (sin comando de compilación, directorio de publicación `.`) o cualquier servidor que sirva archivos estáticos.
 
