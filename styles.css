@@ -963,6 +963,13 @@ button {
   font-size: clamp(2.8rem, 5vw, 4.25rem);
 }
 
+.guide-signup .subtitle {
+  margin-bottom: 1rem;
+  color: var(--beige);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
 .guide-intro {
   max-width: 40rem;
   margin-bottom: 2rem;
