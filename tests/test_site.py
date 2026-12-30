@@ -51,6 +51,19 @@ def parse(name):
     return parser
 
 
+def jpeg_size(data):
+    """Return (width, height) from the first JPEG start-of-frame marker."""
+    offset = 2
+    while offset < len(data) - 9:
+        marker = data[offset + 1]
+        if marker in (0xC0, 0xC1, 0xC2):
+            height = int.from_bytes(data[offset + 5 : offset + 7], "big")
+            width = int.from_bytes(data[offset + 7 : offset + 9], "big")
+            return width, height
+        offset += 2 + int.from_bytes(data[offset + 2 : offset + 4], "big")
+    raise ValueError("JPEG sin dimensiones")
+
+
 class SiteContractTests(unittest.TestCase):
     def test_main_page_has_required_sections(self):
         page = parse("index.html")
@@ -123,6 +136,46 @@ class SiteContractTests(unittest.TestCase):
             if "amazon." in (link.get("href") or "")
         }
         self.assertEqual(main_links, {AMAZON_BOOK_URL})
+
+    def test_book_short_link_has_social_preview_tags(self):
+        source = (ROOT / BOOK_SHORT_LINK).read_text(encoding="utf-8")
+        head = PageParser()
+        head.feed(source.split("</head>")[0])
+        keys = [meta.get("property") or meta.get("name") for meta in head.metas]
+        tags = {
+            key: meta.get("content", "")
+            for key, meta in zip(keys, head.metas)
+            if key
+        }
+        for key in (
+            "og:type",
+            "og:url",
+            "og:title",
+            "og:description",
+            "og:image",
+            "og:image:width",
+            "og:image:height",
+            "twitter:card",
+        ):
+            self.assertEqual(keys.count(key), 1, key)
+            self.assertTrue(tags[key].strip(), key)
+
+        site = f"https://{(ROOT / 'CNAME').read_text(encoding='utf-8').strip()}/"
+        self.assertEqual(tags["og:type"], "website")
+        self.assertEqual(tags["og:url"], f"{site}libro/")
+        self.assertEqual(tags["twitter:card"], "summary_large_image")
+        self.assertEqual(tags["og:image"], f"{site}images/libro-sukum-7.jpg")
+
+        image_path = tags["og:image"].removeprefix(site)
+        self.assertIn(f'src="{image_path}"', (ROOT / "index.html").read_text(encoding="utf-8"))
+        data = (ROOT / image_path).read_bytes()
+        self.assertTrue(data.startswith(b"\xff\xd8"), "og:image debe ser JPEG")
+        self.assertLess(len(data), 600_000, "WhatsApp pide imágenes de menos de 600 KB")
+        width, height = jpeg_size(data)
+        self.assertGreaterEqual(width, 600)
+        self.assertGreaterEqual(height, 315)
+        self.assertEqual(tags["og:image:width"], str(width))
+        self.assertEqual(tags["og:image:height"], str(height))
 
     def test_meditations_are_not_exposed(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8").lower()
