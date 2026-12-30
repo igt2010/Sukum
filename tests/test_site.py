@@ -11,13 +11,31 @@ BREVO_ACTION = (
     "ij4A9fYcNML5ALAKcV6UZ4tgM-rbpsEV6LH6PZVl2oFRV8xu_mZBw5UHtqQ_w4b1o3tv4dH7T_eXk89s"
     "D4JfXr7xDb4L2-f9O7_BVsW5lDsOo0T-4QDiDDt4QM4ERnyDFlyca7dawyHBia9PMI9456vB00toeWXv-JFzFg=="
 )
-RITUAL_PAGE = "ritual-de-luz-mananas.html"
-RITUAL_ACTION = (
-    "https://ddd18a52.sibforms.com/serve/MUIFAJPuvGswWPrJEpRv76DbziNB-OT5U4GqnjRprPIU"
-    "d9kpfGFHLaTVBBMWrAGSENIOGHbOJFD5fg11DJwdx05yzNs1mOvKB1hRpG1LFPwpcEBTLMLFMCx7aBTg"
-    "GapYvVqEstG_pOpsKdOEJvGrDjryIomvlphB3Wq3VeQ42VCp83CEyekZguLn8Z0OyH9Uudrzcss16f7y"
-    "Z-rNqg=="
-)
+# Una página y un formulario de Brevo por guía activa.
+GUIDES = {
+    "ritual-de-luz-mananas.html": {
+        "name": "Mañanas",
+        "cover": "images/ritual-de-luz-mananas.jpg",
+        "success": "Próximamente te enviaremos el Ritual",
+        "action": (
+            "https://ddd18a52.sibforms.com/serve/MUIFAJPuvGswWPrJEpRv76DbziNB-OT5U4GqnjRp"
+            "rPIUd9kpfGFHLaTVBBMWrAGSENIOGHbOJFD5fg11DJwdx05yzNs1mOvKB1hRpG1LFPwpcEBTLMLF"
+            "MCx7aBTgGapYvVqEstG_pOpsKdOEJvGrDjryIomvlphB3Wq3VeQ42VCp83CEyekZguLn8Z0OyH9U"
+            "udrzcss16f7yZ-rNqg=="
+        ),
+    },
+    "ritual-de-luz-noches.html": {
+        "name": "Noches",
+        "cover": "images/ritual-de-luz-noches.jpg",
+        "success": "Próximamente te enviaremos el ritual de luz - noches",
+        "action": (
+            "https://ddd18a52.sibforms.com/serve/MUIFAJwDV1bWhAj498f6eJ-KxeK77KNsYPpGJR2d"
+            "u9dYlZbhJZobupvUPnauT35N5uiM0B9crWmzDRcoI77gvsI8faY2nC70ADLi7bi_wGPIW3QE37U7"
+            "_gtXb5u7j3JwTRdnbb7DaRV3HLtmfTfhKKMF0Vh8cJ77c4gjsDtZkQC3gWJC0Sf3v4B2qx8RfJUx"
+            "ubXFb5cDUJbRVuXqog=="
+        ),
+    },
+}
 
 
 class PageParser(HTMLParser):
@@ -90,12 +108,12 @@ class SiteContractTests(unittest.TestCase):
         import re
 
         versions = set()
-        for name in ("index.html", RITUAL_PAGE, "aviso-legal.html", "privacidad.html", "cookies.html"):
+        for name in ("index.html", *GUIDES, "aviso-legal.html", "privacidad.html", "cookies.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
             css = re.findall(r'href="styles\.css\?v=([\w.-]+)"', source)
             self.assertEqual(len(css), 1, f"{name}: styles.css sin versión")
             versions.update(css)
-        for name in ("index.html", RITUAL_PAGE):
+        for name in ("index.html", *GUIDES):
             script = re.findall(
                 r'src="scripts/site\.js\?v=([\w.-]+)"',
                 (ROOT / name).read_text(encoding="utf-8"),
@@ -234,110 +252,128 @@ class SiteContractTests(unittest.TestCase):
             self.assertNotIn(hook, script)
             self.assertNotIn(hook, source)
 
-    def ritual_source(self):
-        return (ROOT / RITUAL_PAGE).read_text(encoding="utf-8")
-
     def test_ritual_form_posts_to_its_own_brevo_form(self):
-        page = parse(RITUAL_PAGE)
-        self.assertEqual(page.headings.count("h1"), 1)
-        # El script de Brevo solo maneja un formulario por página.
-        self.assertEqual(len(page.forms), 1)
-        form = page.forms[0]
-        self.assertEqual(form.get("id"), "sib-form")
-        self.assertEqual(form.get("method"), "POST")
-        self.assertEqual(form.get("action"), RITUAL_ACTION)
-        self.assertNotEqual(RITUAL_ACTION, BREVO_ACTION)
-        self.assertTrue(
-            {"sib-form-container", "sib-container", "success-message", "error-message"}
-            <= page.ids
-        )
-        self.assertIn("https://sibforms.com/forms/end-form/build/main.js", page.scripts)
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                page = parse(page_name)
+                self.assertEqual(page.headings.count("h1"), 1)
+                # El script de Brevo solo maneja un formulario por página.
+                self.assertEqual(len(page.forms), 1)
+                form = page.forms[0]
+                self.assertEqual(form.get("id"), "sib-form")
+                self.assertEqual(form.get("method"), "POST")
+                self.assertEqual(form.get("action"), guide["action"])
+                self.assertNotEqual(guide["action"], BREVO_ACTION)
+                self.assertTrue(
+                    {"sib-form-container", "sib-container", "success-message", "error-message"}
+                    <= page.ids
+                )
+                self.assertIn("https://sibforms.com/forms/end-form/build/main.js", page.scripts)
 
     def test_ritual_fields_match_the_brevo_embed(self):
-        controls = parse(RITUAL_PAGE).controls
-        fields = {c["name"]: c for c in controls if "name" in c}
-        self.assertEqual(set(fields), {"EMAIL", "email_address_check", "locale"})
-        self.assertIn("required", fields["EMAIL"])
-        self.assertIn("input--hidden", fields["email_address_check"]["class"])
-        self.assertEqual(fields["locale"]["value"], "es")
-        submits = [c for c in controls if c.get("type") == "submit"]
-        self.assertEqual(len(submits), 1)
-        self.assertEqual(submits[0].get("form"), "sib-form")
-        for control in controls:
-            self.assertNotIn("disabled", control)
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                controls = parse(page_name).controls
+                fields = {c["name"]: c for c in controls if "name" in c}
+                self.assertEqual(set(fields), {"EMAIL", "email_address_check", "locale"})
+                self.assertIn("required", fields["EMAIL"])
+                self.assertIn("input--hidden", fields["email_address_check"]["class"])
+                self.assertEqual(fields["locale"]["value"], "es")
+                submits = [c for c in controls if c.get("type") == "submit"]
+                self.assertEqual(len(submits), 1)
+                self.assertEqual(submits[0].get("form"), "sib-form")
+                for control in controls:
+                    self.assertNotIn("disabled", control)
 
     def test_ritual_requires_unchecked_browser_only_consent(self):
-        boxes = [c for c in parse(RITUAL_PAGE).controls if c.get("type") == "checkbox"]
-        self.assertEqual(len(boxes), 1)
-        self.assertIn("required", boxes[0])
-        self.assertNotIn("checked", boxes[0])
-        self.assertNotIn("name", boxes[0])
-        form = re.search(r"<form.*?</form>", self.ritual_source(), re.S).group(0)
-        self.assertRegex(form, r'class="sib-optin[^"]*" data-required="true"')
-        label = re.search(rf'<label for="{boxes[0]["id"]}".*?</label>', form, re.S).group(0)
-        self.assertIn('href="privacidad.html"', label)
-        text = " ".join(re.sub(r"<[^>]+>", "", label).split())
-        for expected in ("esta guía por correo", "he leído la política de privacidad", "baja en cualquier momento"):
-            self.assertIn(expected, text)
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                boxes = [c for c in parse(page_name).controls if c.get("type") == "checkbox"]
+                self.assertEqual(len(boxes), 1)
+                self.assertIn("required", boxes[0])
+                self.assertNotIn("checked", boxes[0])
+                self.assertNotIn("name", boxes[0])
+                form = re.search(r"<form.*?</form>", (ROOT / page_name).read_text(encoding="utf-8"), re.S).group(0)
+                self.assertRegex(form, r'class="sib-optin[^"]*" data-required="true"')
+                label = re.search(rf'<label for="{boxes[0]["id"]}".*?</label>', form, re.S).group(0)
+                self.assertIn('href="privacidad.html"', label)
+                text = " ".join(re.sub(r"<[^>]+>", "", label).split())
+                for expected in ("esta guía por correo", "he leído la política de privacidad", "baja en cualquier momento"):
+                    self.assertIn(expected, text)
 
     def test_ritual_page_messages(self):
-        source = self.ritual_source()
-        for panel, message in (
-            ("success-message", "Próximamente te enviaremos el Ritual"),
-            ("error-message", "No hemos podido tramitar tu solicitud. Inténtalo de nuevo."),
-        ):
-            found = re.search(rf'id="{panel}"[^>]*>\s*<span[^>]*>([^<]*)</span>', source)
-            self.assertEqual(found.group(1), message)
-        # Los mensajes de validación son los mismos que trae el código de Brevo.
-        config = r"window\.REQUIRED_CODE_ERROR_MESSAGE.*?var AUTOHIDE = Boolean\(0\);"
-        home = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(re.search(config, source, re.S).group(0), re.search(config, home, re.S).group(0))
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                source = (ROOT / page_name).read_text(encoding="utf-8")
+                for panel, message in (
+                    ("success-message", guide["success"]),
+                    ("error-message", "No hemos podido tramitar tu solicitud. Inténtalo de nuevo."),
+                ):
+                    found = re.search(rf'id="{panel}"[^>]*>\s*<span[^>]*>([^<]*)</span>', source)
+                    self.assertEqual(found.group(1), message)
+                # Los mensajes de validación son los mismos que trae el código de Brevo.
+                config = r"window\.REQUIRED_CODE_ERROR_MESSAGE.*?var AUTOHIDE = Boolean\(0\);"
+                home = (ROOT / "index.html").read_text(encoding="utf-8")
+                self.assertEqual(re.search(config, source, re.S).group(0), re.search(config, home, re.S).group(0))
 
     def test_ritual_page_copy_is_about_the_ritual(self):
-        source = self.ritual_source()
-        visible = re.sub(r"<script.*?</script>|<!--.*?-->", "", source, flags=re.S)
-        text = " ".join(re.sub(r"<[^>]+>", " ", visible).split()).lower()
-        for stale in ("newsletter", "suscrib", "suscrip", "novedades"):
-            self.assertNotIn(stale, text)
-        for pattern in (r"<h1[^>]*>(.*?)</h1>", r'<label for="EMAIL">(.*?)</label>', r"</svg>\s*([^<]*)</button>"):
-            self.assertIn("Ritual", re.search(pattern, source, re.S).group(1))
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                source = (ROOT / page_name).read_text(encoding="utf-8")
+                visible = re.sub(r"<script.*?</script>|<!--.*?-->", "", source, flags=re.S)
+                text = " ".join(re.sub(r"<[^>]+>", " ", visible).split()).lower()
+                for stale in ("newsletter", "suscrib", "suscrip", "novedades"):
+                    self.assertNotIn(stale, text)
+                for pattern in (r"<h1[^>]*>(.*?)</h1>", r'<label for="EMAIL">(.*?)</label>', r"</svg>\s*([^<]*)</button>"):
+                    self.assertIn("Ritual", re.search(pattern, source, re.S).group(1))
 
     def test_ritual_page_links_resolve(self):
-        home = parse("index.html")
-        hrefs = {link.get("href") for link in parse(RITUAL_PAGE).links}
-        self.assertTrue({"aviso-legal.html", "privacidad.html", "cookies.html"} <= hrefs)
-        for href in hrefs:
-            if href.startswith(("#", "mailto:")):
-                continue
-            path, _, anchor = href.partition("#")
-            self.assertTrue((ROOT / path).is_file(), href)
-            if anchor:
-                self.assertEqual(path, "index.html")
-                self.assertIn(anchor, home.ids)
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                home = parse("index.html")
+                hrefs = {link.get("href") for link in parse(page_name).links}
+                self.assertTrue({"aviso-legal.html", "privacidad.html", "cookies.html"} <= hrefs)
+                for href in hrefs:
+                    if href.startswith(("#", "mailto:")):
+                        continue
+                    path, _, anchor = href.partition("#")
+                    self.assertTrue((ROOT / path).is_file(), href)
+                    if anchor:
+                        self.assertEqual(path, "index.html")
+                        self.assertIn(anchor, home.ids)
 
-    def test_ritual_page_shows_the_mananas_guide(self):
-        source = self.ritual_source()
-        self.assertIn("<title>Ritual de Luz · Mañanas · Sukum</title>", source)
-        self.assertRegex(source, r"<h1[^>]*>Ritual de Luz&nbsp;· Mañanas</h1>")
-        cover = re.search(r'<img\s+src="(images/ritual-de-luz-mananas\.jpg)"\s+width="(\d+)"\s+height="(\d+)"\s+alt="([^"]+)"', source)
-        self.assertIsNotNone(cover)
-        size = jpeg_size((ROOT / cover.group(1)).read_bytes())
-        self.assertEqual(size, (int(cover.group(2)), int(cover.group(3))))
+    def test_ritual_page_shows_its_guide(self):
+        for page_name, guide in GUIDES.items():
+            with self.subTest(page=page_name):
+                source = (ROOT / page_name).read_text(encoding="utf-8")
+                self.assertIn(f"<title>Ritual de Luz · {guide['name']} · Sukum</title>", source)
+                self.assertRegex(source, rf"<h1[^>]*>Ritual de Luz&nbsp;· {guide['name']}</h1>")
+                cover = re.search(r'<img\s+src="(images/[^"]+\.jpg)"\s+width="(\d+)"\s+height="(\d+)"\s+alt="([^"]+)"', source)
+                self.assertIsNotNone(cover)
+                self.assertEqual(cover.group(1), guide["cover"])
+                size = jpeg_size((ROOT / cover.group(1)).read_bytes())
+                self.assertEqual(size, (int(cover.group(2)), int(cover.group(3))))
+                self.assertNotIn("noindex", source)
+                self.assertNotIn(guide["action"], (ROOT / "index.html").read_text(encoding="utf-8"))
+
+    def test_each_form_has_its_own_brevo_action(self):
+        actions = [BREVO_ACTION, *(guide["action"] for guide in GUIDES.values())]
+        self.assertEqual(len(set(actions)), len(actions))
         self.assertFalse((ROOT / "ritual-de-luz.html").exists())
-        self.assertNotIn("noindex", source)
-        self.assertNotIn(RITUAL_ACTION, (ROOT / "index.html").read_text(encoding="utf-8"))
 
-    def test_only_mananas_button_links_to_its_form(self):
+    def test_only_active_guides_link_to_their_forms(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         cards = {
             re.search(r"<h3>(.*?)</h3>", card).group(1): card
             for card in re.findall(r'<article class="resource-card">.*?</article>', home, re.S)
         }
-        mananas = cards.pop("Ritual de Luz · Mañanas")
-        self.assertRegex(mananas, rf'<a [^>]*href="{re.escape(RITUAL_PAGE)}">\s*Quiero esta guía\s*</a>')
-        self.assertNotIn("data-resource-open", mananas)
-        self.assertEqual(home.count(RITUAL_PAGE), 1)
-        self.assertEqual(set(cards), {"Ritual de Luz · Noches", "Soplo de Luz · Respiración consciente"})
+        for page_name, guide in GUIDES.items():
+            card = cards.pop(f"Ritual de Luz · {guide['name']}")
+            self.assertRegex(card, rf'<a [^>]*href="{re.escape(page_name)}">\s*Quiero esta guía\s*</a>')
+            self.assertIn(guide["cover"], card)
+            self.assertNotIn("data-resource-open", card)
+            self.assertEqual(home.count(page_name), 1)
+        self.assertEqual(set(cards), {"Soplo de Luz · Respiración consciente"})
         for card in cards.values():
             self.assertRegex(card, r'<button [^>]*type="button" data-resource-open>')
             self.assertNotIn("<a ", card)
