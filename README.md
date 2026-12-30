@@ -51,7 +51,7 @@ node --check scripts/site.js
 
 - **Portada**: ya está en `images/portada.jpg` (1024×457). Para más nitidez en pantallas grandes, sustitúyela por una versión de al menos 1800 px de ancho con el mismo nombre.
 - **Diario**: reemplaza `.journal-visual` por una fotografía real del diario abierto.
-- **Creadoras**: la fotografía conjunta está en `images/creadoras-sukum.jpg` (1024×768, formato 4:3). La presentación conjunta de ambas está en `.creators-content`.
+- **Creadoras**: la fotografía conjunta está en `images/creadoras-sukum.jpg` (1024×774, formato cercano a 4:3). La presentación conjunta de ambas está en `.creators-content`.
 - **Portadas de las guías**: sustituye cada `.resource-cover` por la portada definitiva.
 - Usa WebP o AVIF, indica `width` y `height` y escribe un `alt` descriptivo.
 
