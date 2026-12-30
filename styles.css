@@ -39,10 +39,6 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-
 h1,
 h2,
 h3,
@@ -968,56 +964,6 @@ button {
 
 .guide-signup .newsletter-form {
   margin-inline: 0;
-}
-
-.resource-dialog {
-  width: min(38rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  color: var(--ink);
-  background: var(--white);
-  border: 0;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-
-.resource-dialog::backdrop {
-  background: rgba(49, 39, 34, 0.62);
-  backdrop-filter: blur(0.25rem);
-}
-
-.dialog-content {
-  position: relative;
-  padding: clamp(2rem, 6vw, 4rem);
-  text-align: center;
-}
-
-.dialog-content h2 {
-  margin-bottom: 1.25rem;
-  font-size: clamp(2.3rem, 5vw, 3.6rem);
-}
-
-.dialog-content p {
-  margin-bottom: 1.75rem;
-  color: var(--muted);
-}
-
-.dialog-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  padding: 0;
-  place-items: center;
-  color: var(--green-dark);
-  background: var(--ivory);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 1.6rem;
-  line-height: 1;
 }
 
 .site-footer {

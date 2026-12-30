@@ -14,7 +14,8 @@ BREVO_ACTION = (
 # Una página y un formulario de Brevo por guía activa.
 GUIDES = {
     "ritual-de-luz-mananas.html": {
-        "name": "Mañanas",
+        "title": "Ritual de Luz · Mañanas",
+        "keyword": "Ritual",
         "cover": "images/ritual-de-luz-mananas.jpg",
         "success": "Próximamente te enviaremos el Ritual",
         "action": (
@@ -25,7 +26,8 @@ GUIDES = {
         ),
     },
     "ritual-de-luz-noches.html": {
-        "name": "Noches",
+        "title": "Ritual de Luz · Noches",
+        "keyword": "Ritual",
         "cover": "images/ritual-de-luz-noches.jpg",
         "success": "Próximamente te enviaremos el ritual de luz - noches",
         "action": (
@@ -33,6 +35,18 @@ GUIDES = {
             "u9dYlZbhJZobupvUPnauT35N5uiM0B9crWmzDRcoI77gvsI8faY2nC70ADLi7bi_wGPIW3QE37U7"
             "_gtXb5u7j3JwTRdnbb7DaRV3HLtmfTfhKKMF0Vh8cJ77c4gjsDtZkQC3gWJC0Sf3v4B2qx8RfJUx"
             "ubXFb5cDUJbRVuXqog=="
+        ),
+    },
+    "soplo-de-luz.html": {
+        "title": "Soplo de Luz · Respiración consciente",
+        "keyword": "guía",
+        "cover": "images/soplo-de-luz.jpg",
+        "success": "Próximamente te enviaremos la guía Soplo de Luz.",
+        "action": (
+            "https://ddd18a52.sibforms.com/serve/MUIFAOgHQMrDAOQLVQvIHE4hJiO46Pxf0HYxYKz0"
+            "671cSceoA3RKiRouxslHPnh3Tju-UfbdLIKv35nmGHrISe9rBqB71XSd2Sjx75XtIlRBk8SmmzCt"
+            "3qtwvGxA1vrJA3wzVoOlzAhvXz3VKlgMsEZDK9yIvIVBC1s3PKpDcv4L4HqaCsC_m9XplbZNpaj3"
+            "ZDwWhoB3-fD00EO__g=="
         ),
     },
 }
@@ -252,7 +266,7 @@ class SiteContractTests(unittest.TestCase):
             self.assertNotIn(hook, script)
             self.assertNotIn(hook, source)
 
-    def test_ritual_form_posts_to_its_own_brevo_form(self):
+    def test_guide_form_posts_to_its_own_brevo_form(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 page = parse(page_name)
@@ -270,7 +284,7 @@ class SiteContractTests(unittest.TestCase):
                 )
                 self.assertIn("https://sibforms.com/forms/end-form/build/main.js", page.scripts)
 
-    def test_ritual_fields_match_the_brevo_embed(self):
+    def test_guide_fields_match_the_brevo_embed(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 controls = parse(page_name).controls
@@ -285,7 +299,7 @@ class SiteContractTests(unittest.TestCase):
                 for control in controls:
                     self.assertNotIn("disabled", control)
 
-    def test_ritual_requires_unchecked_browser_only_consent(self):
+    def test_guide_requires_unchecked_browser_only_consent(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 boxes = [c for c in parse(page_name).controls if c.get("type") == "checkbox"]
@@ -301,7 +315,7 @@ class SiteContractTests(unittest.TestCase):
                 for expected in ("esta guía por correo", "he leído la política de privacidad", "baja en cualquier momento"):
                     self.assertIn(expected, text)
 
-    def test_ritual_page_messages(self):
+    def test_guide_page_messages(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 source = (ROOT / page_name).read_text(encoding="utf-8")
@@ -316,7 +330,7 @@ class SiteContractTests(unittest.TestCase):
                 home = (ROOT / "index.html").read_text(encoding="utf-8")
                 self.assertEqual(re.search(config, source, re.S).group(0), re.search(config, home, re.S).group(0))
 
-    def test_ritual_page_copy_is_about_the_ritual(self):
+    def test_guide_page_copy_is_about_the_guide(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 source = (ROOT / page_name).read_text(encoding="utf-8")
@@ -324,10 +338,10 @@ class SiteContractTests(unittest.TestCase):
                 text = " ".join(re.sub(r"<[^>]+>", " ", visible).split()).lower()
                 for stale in ("newsletter", "suscrib", "suscrip", "novedades"):
                     self.assertNotIn(stale, text)
-                for pattern in (r"<h1[^>]*>(.*?)</h1>", r'<label for="EMAIL">(.*?)</label>', r"</svg>\s*([^<]*)</button>"):
-                    self.assertIn("Ritual", re.search(pattern, source, re.S).group(1))
+                for pattern in (r'<label for="EMAIL">(.*?)</label>', r"</svg>\s*([^<]*)</button>"):
+                    self.assertIn(guide["keyword"], re.search(pattern, source, re.S).group(1))
 
-    def test_ritual_page_links_resolve(self):
+    def test_guide_page_links_resolve(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 home = parse("index.html")
@@ -342,12 +356,13 @@ class SiteContractTests(unittest.TestCase):
                         self.assertEqual(path, "index.html")
                         self.assertIn(anchor, home.ids)
 
-    def test_ritual_page_shows_its_guide(self):
+    def test_guide_page_shows_its_guide(self):
         for page_name, guide in GUIDES.items():
             with self.subTest(page=page_name):
                 source = (ROOT / page_name).read_text(encoding="utf-8")
-                self.assertIn(f"<title>Ritual de Luz · {guide['name']} · Sukum</title>", source)
-                self.assertRegex(source, rf"<h1[^>]*>Ritual de Luz&nbsp;· {guide['name']}</h1>")
+                self.assertIn(f"<title>{guide['title']} · Sukum</title>", source)
+                heading = re.search(r"<h1[^>]*>(.*?)</h1>", source).group(1)
+                self.assertEqual(heading.replace("&nbsp;", " "), guide["title"])
                 cover = re.search(r'<img\s+src="(images/[^"]+\.jpg)"\s+width="(\d+)"\s+height="(\d+)"\s+alt="([^"]+)"', source)
                 self.assertIsNotNone(cover)
                 self.assertEqual(cover.group(1), guide["cover"])
@@ -361,29 +376,19 @@ class SiteContractTests(unittest.TestCase):
         self.assertEqual(len(set(actions)), len(actions))
         self.assertFalse((ROOT / "ritual-de-luz.html").exists())
 
-    def test_only_active_guides_link_to_their_forms(self):
+    def test_every_guide_links_to_its_form(self):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         cards = {
             re.search(r"<h3>(.*?)</h3>", card).group(1): card
             for card in re.findall(r'<article class="resource-card">.*?</article>', home, re.S)
         }
         for page_name, guide in GUIDES.items():
-            card = cards.pop(f"Ritual de Luz · {guide['name']}")
+            card = cards.pop(guide["title"])
             self.assertRegex(card, rf'<a [^>]*href="{re.escape(page_name)}">\s*Quiero esta guía\s*</a>')
             self.assertIn(guide["cover"], card)
             self.assertNotIn("data-resource-open", card)
             self.assertEqual(home.count(page_name), 1)
-        self.assertEqual(set(cards), {"Soplo de Luz · Respiración consciente"})
-        for card in cards.values():
-            self.assertRegex(card, r'<button [^>]*type="button" data-resource-open>')
-            self.assertNotIn("<a ", card)
-
-    def test_coming_soon_dialog_does_not_contradict_the_active_form(self):
-        home = (ROOT / "index.html").read_text(encoding="utf-8")
-        dialog = " ".join(re.search(r"<dialog.*?</dialog>", home, re.S).group(0).split()).lower()
-        self.assertIn("este recurso estará disponible próximamente", dialog)
-        for stale in ("no solicitamos", "ningún dato personal", "las guías gratuitas"):
-            self.assertNotIn(stale, dialog)
+        self.assertEqual(cards, {})
 
     def test_site_contains_no_api_keys(self):
         files = [*ROOT.glob("*.html"), ROOT / BOOK_SHORT_LINK, *(ROOT / "scripts").glob("*.js")]
@@ -392,10 +397,11 @@ class SiteContractTests(unittest.TestCase):
             for forbidden in ("api-key", "api_key", "apikey", "xkeysib-", "xsmtpsib-", "api.brevo.com"):
                 self.assertNotIn(forbidden, source, f"{path.name}: {forbidden}")
 
-    def test_interactive_hooks_match_site_script_contract(self):
-        source = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(source.count("data-dialog-close"), 2)
-        self.assertNotIn("data-resource-close", source)
+    def test_coming_soon_dialog_is_gone(self):
+        for name in ("index.html", "scripts/site.js", "styles.css"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            for stale in ("dialog", "data-resource-open", "disponible próximamente"):
+                self.assertNotIn(stale, source, name)
 
     def test_site_script_uses_only_hooks_present_in_the_page(self):
         script = (ROOT / "scripts" / "site.js").read_text(encoding="utf-8")
@@ -403,9 +409,6 @@ class SiteContractTests(unittest.TestCase):
         for hook in (
             "data-menu-toggle",
             "data-navigation",
-            "data-resource-open",
-            "data-resource-dialog",
-            "data-dialog-close",
         ):
             self.assertIn(hook, script)
             self.assertIn(hook, page)

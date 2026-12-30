@@ -8,8 +8,9 @@ Web de una sola página para Sukum: marca, diario **Sukum 7**, recursos gratuito
 index.html            Página principal (one-page)
 ritual-de-luz-mananas.html  Formulario de la guía Ritual de Luz · Mañanas
 ritual-de-luz-noches.html   Formulario de la guía Ritual de Luz · Noches
+soplo-de-luz.html     Formulario de la guía Soplo de Luz
 styles.css            Sistema visual responsive
-scripts/site.js       Menú móvil, enlace activo y diálogo de recursos
+scripts/site.js       Menú móvil y enlace activo
 aviso-legal.html      Borrador de aviso legal
 privacidad.html       Borrador de política de privacidad
 cookies.html          Borrador de política de cookies
@@ -65,11 +66,11 @@ El formulario de Contacto (`#sib-form` en `index.html`) envía el correo al form
 
 ### Recursos gratuitos
 
-Los botones de **Ritual de Luz · Mañanas** y **Ritual de Luz · Noches** llevan a `ritual-de-luz-mananas.html` y `ritual-de-luz-noches.html`, cada una con su propio formulario de Brevo. Cada guía necesita una página propia porque el script de Brevo solo maneja un formulario por página. Siguen el mismo patrón que la newsletter, incluida la casilla de consentimiento que solo se comprueba en el navegador.
+Cada botón «Quiero esta guía» lleva a la página de su guía (`ritual-de-luz-mananas.html`, `ritual-de-luz-noches.html` y `soplo-de-luz.html`), cada una con su propio formulario de Brevo. Cada guía necesita una página propia porque el script de Brevo solo maneja un formulario por página. Siguen el mismo patrón que la newsletter, incluida la casilla de consentimiento que solo se comprueba en el navegador.
 
-- Los mensajes de éxito y de error están escritos en cada página. Si cambian en Brevo, actualízalos también aquí.
+- Los mensajes de éxito y de error están escritos en cada página. Si cambian en Brevo, actualízalos también aquí. En `soplo-de-luz.html` el mensaje de éxito sustituye al genérico de suscripción que traía Brevo.
 - En Brevo, cada formulario debe ir a una lista propia de la guía, separada de la newsletter, y tener configurada la entrega del PDF. `privacidad.html` afirma que solicitar una guía no suscribe a la newsletter.
-- El botón `data-resource-open` de **Soplo de Luz** abre un aviso de «próximamente» y no recoge datos. Para activarlo, crea su formulario en Brevo y una página como estas, sustituye su botón por un enlace y adapta las pruebas.
+- Para añadir otra guía, crea su formulario en Brevo y una página como estas, enlázala desde `index.html` y añádela a `GUIDES` en las pruebas.
 - El consentimiento de la newsletter debe ser independiente de descargar una guía.
 
 ## Antes del lanzamiento definitivo
